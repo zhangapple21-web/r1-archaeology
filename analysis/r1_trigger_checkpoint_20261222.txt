@@ -1,0 +1,198 @@
+R1 触发机制考古检查点
+
+目的与范围
+
+继续核验“环境发生变化后，历史未完成对象会不会重新评估并重新入队”这一假设。当前文件记录本轮可用的归档成员线索、证据边界、工具失败和后续取证步骤。只读检查，没有修改源码或归档，也没有运行历史程序。
+
+证据标记沿用 [FACT]、[INFERENCE]、[HYPOTHESIS]、[MYTH]。设计声明、源码实现、调用链装配和运行证明分别记录，不相互替代。
+
+本轮已覆盖证据
+
+表格
+编号	来源	观察	证据等级与范围
+E1	R1_RUIN_SKELETON.zip 内 sandbox/chip_v2/auto_dispatch_runner.py	文件开头说明该脚本按 AUM-TASK: ENABLE_AUTO_DISPATCH_V2 要求运行。实际代码初始化任务队列，并以固定列表加载五个初始任务。主循环每分钟运行分析、排序、资源分配、可选执行和结果评估步骤。_analyze_tasks()、_allocate_resources()、_execute_tasks()、_evaluate_results() 均为 pass。	[FACT] 这是源码直接内容。任务分析、资源分配、执行和评估的关键实现为空。没有看到外部环境事件输入、历史等待对象查询或依赖满足后重新入队的实现。故障恢复还会把 task_queue 清空。
+E2	同归档 sandbox/chip_v2/core_v2_launcher.py	组件表把 auto_dispatch_system 指向固定历史路径下的 runner，把 freezone_runner 指向 /Users/apple/Documents/trae_projects/R1 2/freezone_runner.py，并将其标成可选。启动器只在目标文件存在时尝试启动自由区组件，使用 --mode=full、--total_hours=12、--sleep_per_cycle=3600 等参数。	[FACT] 启动配置与条件启动逻辑存在。路径属于源码中的历史配置。这个归档的相关成员列表中没有 freezone_runner.py。不能据此判断其他工程副本不存在它，也不能证明此处配置目标启动成功。
+E3	同归档 sandbox/chip_v2/logs/freezone_full_12h.log	日志显示小时级时间戳，并记录人格联想、结构迁移、认知变化 +2.3%、语言模式生成、阈值 0.78、冲突协调、补全 5 个未定义项、快照及休眠。相邻周期重复出现相同的 +2.3%、阈值 0.78、规则冲突编号和“补全 5 项”。	[FACT] 归档含有这些日志文本。[INFERENCE] 重复常数值得追查数据来源和写日志的程序。该日志没有被配对到实际生成源码，不能证明变化检测、计算、补全、快照或休眠确实发生。
+E4	同归档 sandbox/chip_v1/reasoning_kernel_v1.json	monitoring_adaptation_module 将输入写为“计划+执行数据+环境变化”，输出写为“状态评估+调整建议”。	[FACT] 设计 JSON 明确声明环境变化是模块输入。尚未找到加载该字段的代码、消费者或相应运行记录。
+E5	同归档 sandbox/freezone_shadow/grammar_engine/grammar_engine.py	入口读取 latest_analysis.json，若无分析结果则建立默认分析，再执行语法迁移、语气混合和人格向量构造，写入 style_fusion_v1.json。多个混合置信度及人格维度含 random.uniform() 生成的随机变化。	[FACT] 这是该模块的源码流程。它提供一个实际融合产物生成器，但没有证据将其接到 chip_v2 自动派单器、环境变化事件或历史等待对象复苏链路。该文件的 fusion 命名不能代替 Ω-Merge 的调用证据。
+E6	同归档 sandbox/unified_feed_layer/feed_processor.py	process_raw_files() 遍历 raw 目录文件并调用 _process_file()；可见逻辑未排除已处理文件。候选评分达到 0.4 时，源码注释标明该阈值为“临时降低阈值以测试候选切片生成功能”，然后写入带当前时间戳的新候选文件。main() 直接执行 process_raw_files()。	[FACT] 这是源码中的生产与落盘路径。该入口是一次性处理，不构成等待对象或环境事件监听。重复运行可能再次处理仍在 raw 目录中的旧文件并生成新候选，但这一行为本身不等于条件变化后的历史任务复苏。
+E7	同归档 sandbox/unified_feed_layer/logs/feed_processor.log	日志在 01:49、01:50、01:55、01:57、01:59 多次开始处理同名 raw 测试文件。早期轮次出现 streams 目录不存在导致处理失败，01:59 轮次保存了两个分数为 0.60 与 0.41 的候选。	[FACT] 日志文本与源码记录的候选保存动作相互印证。它显示重复读取和前期路径错误，未显示变化事件、依赖重新评估或旧任务重新入队。
+E8	同归档 sandbox/external_feed_pipe/schedule.py	Job 保存进程内的 next_run，run_pending() 遍历内存 _jobs 并运行到期任务；clear() 清空列表。	[FACT] 这是简单的进程内间隔调度器。没有看到持久化作业、环境变化触发或重启后恢复未完成任务的代码。
+E9	同归档 sandbox/chip_v1/reports/auto_fusion_daily_v1_20251203.txt	每日报告声明处理 18,884 个样本、加入候选 37,768 个，并列出三个待统计 delta 文件。	[FACT] 报告包含这些数字及“待统计”文字。由于没有对应生成源码、样本和运行日志配对，不能证明统计过程真实执行，也不能据此认定是虚构。
+E10	本轮在 R1_full_snapshot_v1.zip 与 r1_core_backup.zip 的成员名定向列举	与 freezone_runner、派单、SeedMaker、Ω-Merge、时钟、等待状态相关的文件名没有显示匹配。	[FACT] 仅限这两个归档的成员名筛选结果。不能据此断言归档内容完全不存在相关逻辑，更不能推广到其他工程、对话切片或版本。
+
+触发机制矩阵
+
+表格
+阶段	现有证据	目前判断
+环境变化输入	reasoning kernel JSON 的模块输入格式	[FACT] 有设计声明。代码采集器、事件对象和运行输入未证实。
+周期唤醒	auto-dispatch 主循环每分钟一次；启动器监控进程也每分钟检查；schedule 模块轮询进程内 job 列表	[FACT] 有循环代码。它们证明周期执行框架，不证明对历史任务做变化重评。
+变化检测	freezone 日志中的“认知变化 +2.3%”等文本	[FACT] 日志中存在文字。[HYPOTHESIS] 变化指标由实际计算产生，尚无生成源码支持。
+历史对象与等待状态	已核成员中未看到明确持久化等待对象格式；auto-dispatch 的队列是内存列表	[FACT] 当前查看的源码范围未显示此机制。[INFERENCE] 该派单脚本不能证明历史对象可跨运行唤醒。
+缺失依赖检查	当前已核成员中未看到该逻辑	未闭合。DAG 既有线索是对已装入图的排序和执行，不能自动证明历史等待对象依赖重评。
+重新入队	初始任务由固定列表进入内存 task_queue；错误恢复会清空该队列	[FACT] 当前脚本有固定初始入队和清队行为。未看到根据变化事件将旧对象重新入队。
+执行及评估	_analyze_tasks()、_allocate_resources()、_execute_tasks()、_evaluate_results() 均为 pass	[FACT] 该归档版本中这些函数体为空。不能据此否定其他版本存在实现。
+候选生成与下游	Feed processor 会扫描 raw 文件并生成新命名候选；本归档定向检索没有显示候选目录读取消费者	[FACT] 生产代码和该次内容匹配范围已确认。[INFERENCE] 候选到芯片/种子/派单的消费链未形成证据。
+融合/等待终态	grammar engine 写风格融合结果；另有每日融合报告	[FACT] 有独立融合相关代码/产物线索。与 Ω-Merge、SeedMaker、历史 DAG 和等待状态的连接未证实。
+
+未覆盖或未闭合
+
+freezone_runner.py 的实际源码、日志写入语句及其输入数据。
+reasoning_kernel_v1.json 的消费者、加载入口和运行记录。
+“环境变化”或“能力变化”事件的生产者、事件格式、消费者和触发时序。
+等待对象的持久化格式、缺失依赖表示、状态迁移、重试/唤醒条件及重新入队调用者。
+候选目录的读取方，以及候选是否进入 SeedMaker、Ω-Merge、DAG 或其他执行队列。
+母钟、子钟、Shadow Layer、V∞_WMC、SeedMaker、Ω-Merge 与派单链路之间的版本对应、直接调用和运行证明。
+freezone 日志中重复指标的生成来源。现有重复内容不足以判定是固定模板、模拟输出或真实计算结果。
+auto-dispatch 配置是否启用 system_can_dispatch，以及历史任务执行是否实际发生。源码默认配置并不包含开启该字段的证据，主循环仅在该值为真时执行 _execute_tasks()。
+
+本轮工具执行记录
+
+一次 Bash 调用因传入参数的 JSON 解析类型错误而被工具拒绝，实际未执行。
+两个并行广范围查找分别尝试列举工作目录文件并扫描相关归档成员，均在 120 秒超时后被停止，没有返回可用输出。
+后续对指定 ZIP 的窄范围成员及源码读取成功，获得上述 E1–E5。
+超时结果不构成“文件不存在”或“字符串未出现”的证据。当前没有将它们用于否定性结论。
+
+当前结论
+
+[FACT] 有设计文本把环境变化列为监控适配模块输入，也有启动器中的自由区运行器配置、自动派单脚本说明、固定初始任务列表和记录周期活动的日志文件。
+
+[FACT] 被核验的自动派单源码中，任务分析、资源分配、执行和结果评估方法为空实现。它确实有周期循环，但可见逻辑没有环境变化输入、等待对象重评或按条件将历史对象重新入队的代码。其故障恢复路径会清空内存任务队列。
+
+[FACT] Feed processor 的重复处理是由 raw 目录扫描和当前时间命名的候选落盘形成的。日志显示早期 streams 路径失败，后续同名测试文件成功生成候选。源码与日志支持“重复读取 + 再次处理”的事实，尚未支持“环境变化 + 历史对象重评”的事实。
+
+[INFERENCE] 现有材料支持“有设计声明、有启动编排、有周期调度框架、有日志文本、有候选生产线”，但这些层面尚未组成可验证的历史任务复苏闭环。当前证据更偏向骨架/框架及声明性产物，不能把 freezone 日志或每日融合报告当作完整代码运行证明。
+
+[HYPOTHESIS] 环境变化可能曾是某类历史结构重新激活的触发条件。此假设尚待直接调用链、状态记录或可对应的运行日志验证。
+
+下一步操作
+
+继续对目标 ZIP 内候选目录消费者、种子/融合链路以及状态存储做窄范围源码读取。
+查找 reasoning_kernel_v1.json 的加载位置与 monitoring_adaptation_module 的消费者。词面搜索无命中时标明范围，不扩大为全工程否定。
+追踪事件与状态对象的生产者、消费者和持久化位置，重点寻找等待/缺依赖状态被更新后触发重新入队的直接代码。
+检查 SeedMaker、Ω-Merge、母钟/子钟、V∞_WMC、Shadow Layer 与 DAG 相关原始派单和代码版本。
+完成后将所有来源、版本、证据阶段、调用链与运行证明放入完整证据矩阵，并保留未决项。
+
+待办状态
+
+进行中：核验归档循环、派单与日志的真实行为。
+待处理：追查变化触发、等待状态与重新入队的原始证据。
+待处理：保存完整的触发机制证据矩阵，并显式保留未闭合项。
+
+续查补证（2026-12-22）
+
+表格
+编号	来源	观察	证据等级与范围
+E11	用户上传/usb_task_system.zip::usb_dispatcher/dispatch_task.py	create_task() 生成带 id/type/created_at/payload 的 JSON，并写入固定 E:/VirtualUSB_Tasks/tasks 目录。	[FACT] 这是文件队列生产者。没有 depends_on、等待状态、环境事件字段或历史对象索引。
+E12	用户上传/usb_task_system.zip::usb_executor/usb_executor.py	run_executor() 轮询 tasks 目录；process_task_file() 读取任务、立即执行、把结果写入 results 目录，然后 os.remove() 删除原任务文件。结果状态只有 done 或 error。	[FACT] 这是一次性文件消费链。失败结果仍写入结果文件并删除任务文件；未见失败重入队、等待/阻塞状态、依赖满足回调或环境变化监听。
+E13	用户上传/R1_RUIN_SKELETON/.../unified_feed_layer/feed_processor.py:313-349	_process_file() 的重试只围绕当前文件的 JSON 解析/读取异常，最多重试 3 次；成功后处理当前文件。	[FACT] 这是当前读取操作的局部重试，不是历史任务重评。没有保存 pending 对象或按环境变化重新入队。
+E14	同文件 :278-311,351-369,371-418	process_raw_files() 每次扫描 raw 目录；_process_item() 写 stream；达到临时分数 0.4 后写入 candidates_for_chip_v1。工作区定向检索只找到候选文件和生产代码，未找到 SeedMaker、Ω-Merge 或 CHIP 候选消费者。	[FACT] 候选生产路径成立；消费者链未闭合。重复扫描同一 raw 文件可再次生成带新时间戳的候选，但不等于旧对象因环境变化复苏。
+E15	用户上传/R1_RUIN_SKELETON/.../external_feed_pipe/collector_24h_runner.py:148-230,233-279	Collector 以固定扫描间隔反复调用 _collect_data()；异常时只对当前采集调用按 auto_retry 和 retry_interval 重试。_collect_data() 生成测试状态数据，写入 feed 文件，再调用 fusion_engine.process_feed()（当前类为 MockFusionEngine）。	[FACT] 存在周期采集和当前操作重试；没有历史等待对象、依赖状态或恢复后回队。MockFusionEngine/模拟数据也不能证明真实融合或 Ω-Merge 运行。
+E16	HUIHUI_ACTION_PLAN_SIP.zip::reason_dag.json	“生成 Reason DAG”与“闭环调度启动”仍分别为 todo；模型融合为 in_progress。	[FACT] 该计划包内部把 DAG 生成和闭环调度标为未完成。它不能单独否定其他版本，但与当前缺少消费者/回队调用链的结果一致。
+E17	r1_core_backup.zip::core/reason_graph_engine/core.py、core/engine.py	DAG 从已装入任务读取依赖、计算拓扑序并在一次执行中清空/重建进程内输出状态；import_config() 清空节点和输出后重建。	[FACT] DAG 负责当前图的依赖排序和执行。已检查实现未见等待对象持久化、环境事件订阅、恢复后的依赖重评或重新入队。
+E18	r1_core_backup.zip::central_controller.py	调度器取最高权重任务后先从内存 task_queue 移除再执行；失败走回退，协议冷却后只把 available 标记恢复为真。	[FACT] 任务移除、失败回退、协议标志恢复均有源码证据；未见原任务保存、恢复后重新加入队列或主动重探测。
+
+续查触发机制矩阵
+
+表格
+环节	当前最强证据	判定
+环境变化生产	reasoning_kernel_v1.json 的设计字段；Telegram/系统健康检查只返回诊断状态	[FACT] 有声明和状态检查；[INFERENCE] 尚未形成事件生产者。
+环境变化传递	未发现状态变化事件对象、订阅者或调度回调	未闭合。
+等待对象持久化	USB/中央调度器/DAG 均主要使用内存或一次性文件；未见 pending/blocked/waiting 记录格式	[FACT] 当前核验范围没有恢复性等待存储。
+缺失依赖判断	DAG depends_on 只约束已载入节点的拓扑执行；缺依赖时抛错	[FACT] 有图内依赖检查；未证明历史对象进入等待池。
+依赖满足通知	未发现依赖完成事件、反向索引或唤醒回调	未闭合。
+历史对象重评	未发现按对象 ID 查询旧状态、重新计算条件或环境版本比较	未闭合。
+重新入队	只见初始硬编码入队、目录写入和当前操作重试；未见旧对象回队调用	[FACT] 当前证据不支持自动重新入队。
+候选下游消费	候选文件已生成并被模拟器以 stream 目录读取；候选目录本身未找到消费者	[FACT] 生产成立；候选→SeedMaker/Ω-Merge/DAG 未证实。
+
+续查结论
+
+[FACT] usb_task_system 闭合的是“JSON 文件派发 → 轮询执行 → 结果文件 → 删除任务文件”的一次性链。它没有等待态或恢复态。
+[FACT] Feed/Collector 的 retry 是当前 I/O 或采集调用的局部重试；它们不保存历史失败对象，也没有环境变化触发器。
+[FACT] DAG、中央调度器、候选生产器和上述文件队列目前是相邻机制，尚未发现把它们装配成“环境变化 → 旧对象重评 → 缺依赖满足 → 重新入队 → 执行”的直接调用链。
+[INFERENCE] 现有材料最稳妥的结构判断是：R1 留下了多个周期循环、任务队列、候选落盘、图内依赖排序和局部重试骨架；“环境变化后历史未完成对象自动复苏”仍停留在设计可能性，不能升级为已实现能力。
+[HYPOTHESIS] 如果当年确实存在该能力，最可能位于当前未取得的外部工程副本、未归档的 AUM bridge 完整文件，或某个未纳入本次材料的状态服务中。现有材料不能定位它。
+
+当前未闭合项
+
+aum_dispatch_bridge.py 完整保存文件及 process_task_file() 函数体仍未找到。
+SeedMaker、Ω-Merge、V∞_WMC 的真实消费者和版本对应关系仍无源码证据。
+reasoning_kernel_v1.json 的加载者及 monitoring_adaptation_module 的实际运行输入仍未找到。
+没有历史运行记录同时出现环境变化、旧对象 ID、依赖状态迁移和重新入队结果；因此运行阶段证据未闭合。
+
+ACE 续查补证：三条恢复链的分离（2026-12-22）
+
+本节使用新导出包生成的中间索引 new_export_targeted_hits.md。索引中的 C:/tmp/ace_core/... 路径、代码行号、测试名称和运行报告均是导出审计文本里的引用；本工作区没有重新取得对应 ACE Python 源文件，因此不得把它们升级为当前工作区源码事实或当前实时生产状态。
+
+新增证据
+
+表格
+编号	来源与观察	证据等级与边界
+E19	导出审计材料描述 TaskPool 具备 claim_task()、renew_lease()、reclaim_stale_leases()、block_task()、unblock_task()、unblock_ready_dependencies() 等接口，并记录 claim_id、lease_expires_at、单调 fencing_token。	[FACT] 这些接口和字段在导出审计文本中被明确引用；[INFERENCE] ACE 设计/某一外部工程版本具备任务所有权与恢复语义。不是当前工作区源码复核。
+E20	导出材料列出 test_atomic_task_claim_preserves_valid_lease_and_recovers_stale_lease、test_recovery_requeues_orphaned_active_task_without_lease、test_stale_claim_cannot_overwrite_new_owner、test_retry_backoff_prevents_early_reclaim、test_daemon_reclaims_stale_leases_before_work 等测试名称。	[FACT] 测试名称和测试意图出现在导出文本；[INFERENCE] 孤儿 active 任务回到 pending、旧 claim 被 fencing 等机制有较强间接支持；未重新读取测试源码或当前运行收据。
+E21	导出材料给出 Discovery 链：DiscoveryMode.discover() → RuntimeObserver.record() → ObservationToTaskConverter.convert() → TaskPool.pending，并给出 daemon 周期中“恢复租约 → discovery → dependency recovery → Researcher → Validator → Guardian → Archivist”的顺序。	[FACT] 调用链被导出审计文本逐项写出；[INFERENCE] Discovery→Observation→新 Task 的生产链比 R1 局部骨架更完整；尚未证明它会针对已完成/已归档旧任务执行重评。
+E22	Work Graph 快照记录 Task JSON=2095，其中 depends_on 非空为 0、Task 侧 related_tasks 非空为 0、related_event_id 非空为 0；但 from_obs:*、outputs.source_obs_id 各有 970，admission evidence 含 observation_id 有 884。	[FACT] 这是导出报告给出的有界快照；[INFERENCE] Observation→Task 的来源指针存在，但任务阻塞依赖图和环境事件关联图没有被该快照证明形成。不能把 source_obs_id 当作 depends_on 或 related_event_id。
+E23	观察窗口有 22 条 CONDITION_STILL_TRUE；涉及已归档旧任务 RQ-20260928-002、RQ-20261009-007，典型值为 pending_scan=7891 仍高于 500，而旧任务已 terminal。报告把“重开、生成 successor 或维持 terminal”标为 INFERRED/REVIEW_REQUIRED。	[FACT] 导出报告明确记录条件仍真与旧任务终态并存；[FACT] 报告没有把 reopen/successor 判为已发生；[INFERENCE] 条件持续存在不会自动证明旧任务已被重新打开。
+E24	导出材料指出 blocked + depends_on=[] 可能被错误视为依赖已满足，并建议区分 dependency_blocked、external_condition_blocked、manual_gate_blocked；外部条件未满足时不得自动回到 pending。	[FACT] 这是审计材料中的缺陷和修复要求；[INFERENCE] 依赖解锁与环境重评是不同机制，空依赖不能作为环境条件满足的证据。
+E25	当前工作区精确搜索没有找到 ace_daemon.py、core/task.py、task_roles.py、observation.py、observation_to_task.py、test_24h_runtime_mainline.py 或 class TaskPool；已发现的 jos/core/task.py 属于 jos_system_* 压缩包，不等于 ACE TaskPool。	[FACT] 在当前可访问范围内的定向搜索结果；[FACT] 广范围搜索曾超时，因此不能推出 ACE 源码绝对不存在；[FACT] 目前无法对导出路径对应源码做二次读取。
+
+三条触发/恢复链矩阵
+
+表格
+机制	触发条件	预期迁移	当前证据	当前判断
+租约失效的孤儿恢复	active 无租约或 lease 过期	reclaim_stale_leases() → pending → 新 owner claim	导出接口、测试名称、lease/fencing 字段描述	[INFERENCE] 有较强间接证据；不能作为当前工作区实时源码/运行验收
+依赖解锁	blocked 且 depends_on 中依赖均满足	unblock_ready_dependencies() → pending → claim → 执行	导出接口和状态转换描述；但快照 depends_on 非空为 0，未见真实关系样本或调用者源码	[INFERENCE] 设计/实现描述存在；真实生产依赖图与 daemon 调用链未证明
+环境变化驱动历史重评	环境事件或条件刷新后，查询历史对象并重新判定	旧任务 reopen，或创建幂等 successor/follow-up，再进入 pending 或保持 blocked	Discovery 新观察链、CONDITION_STILL_TRUE、外部条件阻塞语义建议；没有 related_event_id，没有旧对象→事件→回队收据	[FACT] 未形成闭环；不能判定已实现
+
+关键边界
+
+text
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+孤儿恢复：active + lease 过期
+  -> reclaim_stale_leases()
+  -> pending
+
+
+依赖解锁：blocked + 所有 depends_on 满足
+  -> unblock_ready_dependencies()
+  -> pending
+
+
+环境重评：environment event / condition refresh
+  -> historical object lookup
+  -> condition or dependency re-evaluation
+  -> reopen 或 successor / follow-up
+  -> pending，或继续 blocked
+
+
+
+[FACT] 前两条在导出审计材料中有接口、测试名称或状态图的间接支持；第三条只有“发现新事实”和“条件仍真”的证据，没有历史对象重评、幂等 reopen/successor、环境事件关联和后续 claim 的完整链路。
+
+[INFERENCE] ACE TaskPool 主线比 R1 的 AUM 内存队列、USB 一次性文件队列、DAG 单次拓扑执行和 Feed/Collector 局部 retry 更接近可恢复运行时；但“可恢复运行时”不等于“环境变化驱动历史任务重评运行时”。
+
+[HYPOTHESIS] 若环境重评曾经实现，最可能位于 Discovery/RuntimeObserver 之外的条件或 incident 记录层、daemon 的 dependency recovery 分支、未取得的 bridge，或未被当前导出快照体现的状态索引中。现有证据不能定位它。
+
+[MYTH] 不能仅凭 TaskPool、DiscoveryMode、ObservationToTaskConverter、V∞_WMC、Ω-Merge、Shadow Layer、SeedMaker 等名称，把完整自治恢复能力视为已经接入当前系统。
+
+最终阶段判断（当前证据边界）
+
+[FACT] 已证实的是：R1 有周期循环、内存/文件任务队列、候选落盘、图内依赖排序和局部重试；ACE 导出材料另有 TaskPool 的 claim/lease/fencing、孤儿恢复、Observation→Task 和依赖恢复描述。
+
+[FACT] 尚未证实的是：环境事件生产者、事件持久化、历史对象关联、外部条件重评、CONDITION_STILL_TRUE 后的 reopen 或 successor、以及回队后再次 claim/执行的真实运行收据。
+
+[INFERENCE] 对核心问题“环境发生变化后，历史未完成对象是否会重新评估，并在依赖满足后重新入队？”的回答应为：不能判定已实现；当前证据最多证明 ACE 有孤儿恢复和可能的依赖解锁能力，不能证明环境变化会自动驱动历史对象重评并闭环回队。
+
+[FACT] 本次没有修改 ACE 源码、生产状态、归档压缩包或任何外部运行对象；仅更新本检查点文档。
