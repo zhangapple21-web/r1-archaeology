@@ -2,9 +2,9 @@
 
 2026-12-22 · [交接与能力验收](r1_continuity_20261222.md) · [符号时间线](r1_symbols_20261222.md)
 
-**接手结论**　R1 归档里有按章节找回工作记录的代码，也有检索词条和本地语料的代码。1213889 演示另一件事，即怎样把偏离的数值状态拉向一份固定的初值。要接续一项长期工作，先核对取回的记录是否仍然有效，再研究如何维持方向。过时的目标不应因为被设成锚点就一直生效。
+**接手结论**　R1 归档里有按章节找回工作记录的代码，也有检索词条和本地语料的代码。Windows 备份里还找到文件正文索引和查询入口。1213889 演示另一件事，即怎样把偏离的数值状态拉向一份固定的初值。要接续一项长期工作，先核对取回的记录是否仍然有效，再研究如何维持方向。过时的目标不应因为被设成锚点就一直生效。
 
-## 证据 A · 先查查得回什么
+## 证据 A · 能取回哪些内容？
 
 来源为 R1_Ω_FINAL 的 `core_data/slices` 零基下标，以及本次收到的交流文本。原始私人文件不入库。
 
@@ -21,6 +21,26 @@
 **[FACT · 局部复核]** 另将 3401 的正则单独交给 Python 3.12 标准库 `re`，得 `bad escape \\p at position 1`。3484 使用了另一种字符范围。结论只适用于前一段表达式。没有执行整套旧搜索引擎。
 
 **[HYPOTHESIS]** “179 个标签”来自使用者回忆。每窗全量加载、六符号索引标签和跨窗口自动复原均缺实证。实验建议用合成资料做交叉对照，分别提供短串、检索记录、两者或都不提供。用只有记录中才有的细节和一条后来撤销的决定计分，区分语气相似和取回有效事实。
+
+<a id="windows-index"></a>
+
+### Windows 备份补证 · 搜到新词，能否读到新决定？
+
+**[FACT · 源码和调用]** [网关入口](https://github.com/xiaoyao520921-ui/R1/blob/0c412b4d1ccb23ecc1d53333214f4f4fa9de9f53/02_EXECUTOR/R1_Gateway.js#L5-L53)创建文件索引器，初次构建完成后订阅文件变化。[搜索处理函数](https://github.com/xiaoyao520921-ui/R1/blob/0c412b4d1ccb23ecc1d53333214f4f4fa9de9f53/02_EXECUTOR/R1_Gateway.js#L123-L152)调用 `indexer.search(q)`，也支持重建。[FileIO_Channel.js](https://github.com/xiaoyao520921-ui/R1/blob/0c412b4d1ccb23ecc1d53333214f4f4fa9de9f53/02_EXECUTOR/FileIO_Channel.js#L7-L62)按目录、扩展名及大小筛选文件，用 Lunr 索引正文，按文件路径定位并返回最多 160 个 JavaScript 字符串码元的摘要。这里有从请求处理函数到正文搜索的具体代码。没有看到将这份返回值自动注入模型的证据。
+
+**[FACT · 隔离复验]** Node.js 24.24.0，使用上面固定提交的索引器原文件和[锁定版本](https://github.com/xiaoyao520921-ui/R1/blob/0c412b4d1ccb23ecc1d53333214f4f4fa9de9f53/package-lock.json#L677-L678)的 Lunr 2.3.9。以虚拟文件代替磁盘，模拟文件枚举和变更通知。没有启动网关、读取真实用户目录或连接外部模型。
+
+| 步骤 | 查找 | 返回的摘要 |
+|---|---|---|
+| 初次构建，`probe.md` 内容为 `alpha keep` | `alpha` 命中，`bravo` 无命中 | `alpha keep` |
+| 原路径内容改为 `bravo cancel`，触发一次 change 回调 | `bravo` 命中 | **`alpha keep`，仍为旧版** |
+| 仅含新内容时再次调用 build | `bravo` 命中，`alpha` 无命中 | `bravo cancel` |
+
+[变更监听](https://github.com/xiaoyao520921-ui/R1/blob/0c412b4d1ccb23ecc1d53333214f4f4fa9de9f53/02_EXECUTOR/FileIO_Channel.js#L40-L56)调用 `addDoc`，把同路径的新内容追加到数组。命中后 `docs.find` 取第一个同路径对象，拿到旧正文。这个结果限于上述合成输入。尚无当年用户遇到同一现象的运行记录。
+
+**[INFERENCE · 继承判据]** 命中正确路径还不够。下一位接手者应核对命中版本、返回片段与最新有效决定能否对应。若旧决定已经撤销，先重取原件核对，再考虑唤醒。把今天的检索时间写成核验时间，会让旧决定看起来仍然有效。可用[三层重评的离线样例](https://github.com/zhangapple21-web/r1-archaeology/blob/ce8d70c4fce7afad7703cfbbce9fbb858c31ff04/analysis/ace_condition_reassessment_20261222.md)检查接续动作。
+
+**关联线索**　同一网关还有 [`narratorState`](https://github.com/xiaoyao520921-ui/R1/blob/0c412b4d1ccb23ecc1d53333214f4f4fa9de9f53/02_EXECUTOR/R1_Gateway.js#L20-L49)，参与连接识别。其职责与“谁把历史写下来”分开核对，见[网关与叙事者](r1_proxy_20261222.md#windows-gateway)。
 
 ## 证据 B · 1213889 的两个参照方向
 
